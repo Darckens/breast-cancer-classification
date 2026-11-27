@@ -1,43 +1,43 @@
-# Régression sur données réelles : analyse de tumeurs mammaires
+# Breast Cancer Diagnosis: Regression & Classification
 
-## Présentation du projet
+Statistical analysis of the **Breast Cancer Wisconsin (Diagnostic)** dataset: 569 tumors described by 30 features computed from digitized images of cell nuclei (radius, texture, concavity, etc.).
 
-Ce projet a été mené dans le cadre de la SAÉ 2.03 du BUT Science des Données. Il s’inscrit dans la continuité des travaux de la ressource R2.05, en mobilisant cette fois des données réelles du domaine médical pour approfondir les compétences en régression et en analyse exploratoire.
+The goal: find which features best separate **malignant** from **benign** tumors, and build a simple, interpretable classifier.
 
-Dans la peau d’un chargé d’étude statistique, nous avons été amenés à analyser un jeu de données cliniques sur des tumeurs mammaires afin d’évaluer le potentiel prédictif de certaines variables quantitatives. L’objectif était d’identifier les variables les plus discriminantes pour prédire si une tumeur est bénigne ou maligne, en mobilisant des outils statistiques et visuels.
+> University project (BUT Science des Données, semester 2), solo work by Ibrahim BENKHERFELLAH.
+> The notebook is written in French.
 
-## Outils et notions mobilisées
+## Key results
 
-- **Langages** : Python
-- **Librairies utilisées** : `pandas`, `numpy`, `matplotlib`, `plotly`, `seaborn`, `scikit-learn` et `scipy`.
-- **Notions statistiques** :
-  - Analyse descriptive : histogrammes, courbes de densité, nuages de points
-  - Corrélation entre variables
-  - Régression linéaire simple (moindres carrés)
-  - Méthode de classification quantitative (selon des seuils ou modèles ajustés)
-  - Préparation et sélection de variables explicatives
+- **Best classifier**: logistic regression on 4 features (`radius_worst`, `concavity_worst`, `texture_worst`, `fractal_dimension_worst`): **95.61% accuracy** on the test set, **0 false negatives**, 2 false positives.
+- **Two features almost do the job**: `radius_worst` + `texture_mean` already reach 95.61% accuracy, with 1 false negative. Adding more features does not raise accuracy, it only changes the type of errors.
+- **Unsupervised check**: K-Means on the first two principal components finds two groups close to the real diagnosis (silhouette score 0.56), without using the labels.
+- **Linear relations**: the multiple regression `concavity_mean ~ radius_mean + compactness_mean` reaches R² = 0.851.
 
-Ces apprentissages s’inscrivent dans la compétence centrale de la SAÉ : **analyser statistiquement des données réelles**, en mesurant les liaisons entre variables quantitatives et en évaluant leur utilité dans une démarche décisionnelle.
+In a medical setting, a false negative (telling a sick patient they are fine) is the costliest error, so models were compared on their confusion matrix, not only on accuracy.
 
-## Sujet du projet
+## Method
 
-L’étude porte sur un jeu de données cliniques relatif à des diagnostics de tumeurs du sein (tumeur bénigne ou maligne). Chaque observation est associée à dix variables quantitatives extraites d’images médicales (rayon, périmètre, compacité, etc.).
+1. **Exploratory analysis**: class balance, feature distributions by diagnosis, 2D and 3D scatter plots to spot discriminating features.
+2. **Unsupervised classification**: PCA, then K-Means on the first two components, compared with the true diagnosis.
+3. **Correlation and regression**: correlation matrix, Pearson test, simple then multiple linear regression.
+4. **Logistic regression with exhaustive feature search**: every pair, triple and 4-tuple of features is trained on a train set and scored on a test set. The best combinations are compared through their confusion matrices.
 
-Les objectifs concrets :
-- Représenter et interpréter la répartition des tumeurs (malignes/bénignes)
-- Identifier les variables les plus discriminantes pour prédire le diagnostic
-- Étudier les corrélations entre variables pertinentes
-- Mettre en œuvre des modèles de régression pour évaluer les liens
-- Proposer une méthode simple de classification fondée sur ces variables
+## Limitations
 
-L’analyse s’est appuyée sur les seules valeurs **moyennes** (sauf bonus) des variables observées.
+Feature combinations were ranked on a single train/test split, and the best score is reported on that same split. This estimate is therefore optimistic. Cross-validation, or a separate validation set, would give a more reliable figure.
 
-## Membres du projet
+## Data
 
-Projet réalisé dans le cadre de la SAÉ 2.03 – BUT Science des Données 2e semestre, par :
+[Breast Cancer Wisconsin (Diagnostic)](https://archive.ics.uci.edu/dataset/17/breast+cancer+wisconsin+diagnostic), UCI Machine Learning Repository. A copy is stored in `data/data.csv`.
 
-- [Ibrahim BENKHERFELLAH](https://github.com/Darckens)  
+## Run it
 
-## Licence
+```bash
+pip install -r requirements.txt
+jupyter notebook breast_cancer_classification.ipynb
+```
 
-Ce projet est proposé à des fins pédagogiques uniquement. Reproduction interdite sans autorisation.
+## License
+
+All rights reserved: you can read this work, but copying or reusing it requires permission. See [LICENSE](LICENSE).
